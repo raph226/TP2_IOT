@@ -1,0 +1,96 @@
+Réponses aux questions TP MQTT
+
+## Pour chaque risque identifié/vulnérabilité, proposer une mesure de mitigation
+Absence d’authentification
+Risque : accès anonyme au broker, usurpation d’identité, injection de messages.
+
+Mitigation : activer allow_anonymous false et utiliser un fichier de mots de passe (password_file /etc/mosquitto/passwd).
+
+Communication MQTT en clair
+Risque : interception des messages, vol de credentials, attaques MITM.
+
+Mitigation : activer TLS sur le port 8883, générer un certificat serveur, forcer l’utilisation du chiffrement.
+
+Topics trop permissifs
+
+Risque : fuite de données, injection de commandes, DoS via wildcard.
+
+Mitigation : définir un fichier ACL (acl_file), restreindre les droits par utilisateur, interdire $SYS/#.
+
+## Principaux challenges pour la mise en œuvre
+
+Gestion des certificats TLS
+Génération correcte des certificats.
+
+Permissions strictes sur la clé privée.
+
+Compatibilité avec les clients (certificats auto-signés → erreurs possibles).
+
+Gestion des ACL
+
+Structure hiérarchique parfois complexe.
+
+Risque de bloquer des clients légitimes.
+
+Maintenance difficile si beaucoup d’utilisateurs.
+
+Authentification
+Sécurisation du fichier de mots de passe.
+
+Rotation régulière des credentials.
+
+Synchronisation dans un cluster.
+
+Environnements hétérogènes
+Différences entre Linux, WSL, Docker.
+
+Problèmes de permissions (cas fréquent sous WSL).
+
+Ports déjà utilisés ou bloqués.
+
+## Quels risques si MQTT n’est pas sécurisé ?
+
+Interception des messages (données sensibles, commandes IoT).
+
+Injection de messages malveillants (fausses mesures, actions dangereuses).
+
+Usurpation d’identité (capteur ou dashboard falsifié).
+
+Attaques DoS (saturation du broker).
+
+Manipulation de l’infrastructure IoT (ouverture de portes, arrêt de machines, etc.).
+
+## Différence entre TLS et mTLS
+
+TLS (serveur authentifié)
+Le serveur présente un certificat.
+
+Le client vérifie l’identité du serveur.
+
+Le client peut rester anonyme ou utiliser un mot de passe.
+
+Objectif : empêcher les MITM et chiffrer la communication.
+
+mTLS (mutual TLS)
+
+Le serveur présente un certificat.
+
+Le client présente aussi un certificat.
+
+Authentification mutuelle.
+
+Sécurité maximale pour les objets IoT.
+
+Gestion plus complexe (certificats clients, révocation, rotation).
+
+## Pourquoi utiliser des ACL ?
+
+Contrôler précisément qui peut lire ou écrire sur quels topics.
+
+Appliquer le principe du moindre privilège.
+
+Empêcher un capteur de publier sur les topics d’un autre.
+
+Protéger les données sensibles.
+
+Limiter l’impact d’un client compromis.
